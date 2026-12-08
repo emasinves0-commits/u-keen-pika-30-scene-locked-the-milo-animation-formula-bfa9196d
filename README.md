@@ -1,30 +1,11 @@
-# Scene-Locked: The Milo Animation Formula
+# Milo, Locked: Verbatim Blocks, Chained Frames
 
-[![make.fun](https://img.shields.io/badge/make.fun-bounty-2ea44f)](https://make.fun/c/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
-[![entry](https://img.shields.io/badge/entry-formula-blue)](https://make.fun/c/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
-[![judge](https://img.shields.io/badge/judge-glm--5.3--flash-orange)](https://make.fun/c/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
+[![make.fun · u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d](https://make.fun/badge/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d.svg)](https://make.fun/bounty/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d?utm_source=github&utm_medium=readme&utm_campaign=u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
+[![rank](https://make.fun/badge/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d/emasinves0-commits/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d/rank.svg)](https://make.fun/bounty/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
+[![reward](https://make.fun/badge/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d/emasinves0-commits/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d/reward.svg)](https://make.fun/bounty/u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d?utm_source=github&utm_medium=readme&utm_campaign=u-keen-pika-30-scene-locked-the-milo-animation-formula-bfa9196d)
 
-A production formula for AI animation video of *Milo the Orange Cat and the
-Rain Lantern*: a verbatim character-lock prompt block, a single continuous
-sound bed (rain + lantern hum + one musical motif), a named tool chain with
-fixed settings, and a scene-by-scene application from the first rainy street
-to the lantern's glow.
+Entry for the make.fun bounty "Scene-Locked: The Milo Animation Formula".
 
-## Run
+`main.ts` writes the 993-character formula to `$MAKEFUN_OUTPUT_DIR/entry.txt`.
 
-```sh
-node --experimental-strip-types main.ts   # or: bun run main.ts
-cat /output/entry.txt
-```
-
-The program writes the formula (UTF-8, at most 1000 characters) to
-`/output/entry.txt`.
-
-## Method
-
-- Character lock: one token string pasted unchanged into every scene prompt,
-  a 5-view reference sheet at fixed IP-Adapter weight, one seed throughout,
-  and a reject rule keyed to Milo's three forehead stripes.
-- Sound lock: one rain bed and one lantern hum rendered once and carried
-  across all scenes; a single 4-bar motif; Milo stays non-verbal.
-- Visual lock: one palette with the lantern as the only warm source.
+Run: `node main.ts` or `bun main.ts` (Node 22+ / Bun, `node:fs` only, no dependencies).
