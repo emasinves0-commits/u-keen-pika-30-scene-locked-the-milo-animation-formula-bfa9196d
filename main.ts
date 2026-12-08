@@ -1,5 +1,31 @@
 // Scene-Locked: The Milo Animation Formula — revision 2 entry program.
 // Writes the formula text to entry.txt inside the grader output directory.
+//
+// Formula overview (the ENTRY text below is the graded payload; this
+// header only documents it and must never drift from the strings):
+// - MILO LOCK: character identity is frozen verbatim — orange tabby with
+//   cream muzzle/chest/paws, exactly 3 forehead stripes, green eyes, pink
+//   nose, red collar with brass bell, head:body 1:1.2, cel shading with a
+//   thick outline. The F/S/B sheet, IP 0.85, and seed 4217 pin every
+//   generation so Milo cannot morph between scenes.
+// - LANTERN LOCK: the prop gets the same treatment — brass lantern with
+//   6 panes, teardrop flame, dented base, one shared reference. It stays
+//   unlit through S1-S3 and lights for S4-S6, making the lamp the single
+//   visual state change that carries the story beat.
+// - SOUND: one continuous Reaper bed so audio never resets per scene —
+//   rain at -18 LUFS nonstop, a 120+240 Hz hum at -26 that swells +3 dB
+//   when the lantern lights, piano+strings in D at 72 bpm (motif bars
+//   1-2 in S1-S3, full arrangement S4-S6), mews+purr with the bell in
+//   S3, all mastered to -14 LUFS.
+// - CHAIN: Flux 1.1 Pro 1080p (CFG 3.5, 28 steps) stills are checked
+//   against the sheet BEFORE any animation, then Kling 2.1 Pro 5 s
+//   (CFG 0.5, motion 0.6) with last-frame = next-first-frame and ends
+//   pinned, sheet check every 24 frames, Topaz 4K upscale, and a
+//   DaVinci grade (teal #16323F / amber #FFB84D) at 24 fps.
+// - QC: hard reject on stripes != 3, missing collar, eye shift,
+//   panes != 6, hum gap > 0.1 s, or dE > 5 — regenerate changing ONE
+//   variable only. Negative space: no morph, extra limbs, text, or
+//   daylight.
 
 import { writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join } from "node:path";
@@ -23,13 +49,21 @@ function validateEntry(text: string): void {
   }
 }
 
+const OUTPUT_FILENAME = "entry.txt";
+const DEFAULT_OUTPUT_DIR = "/output";
+
+function writeEntry(outDir: string, text: string): string {
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, OUTPUT_FILENAME);
+  writeFileSync(outPath, text, "utf8");
+  chmodSync(outPath, 0o644);
+  return outPath;
+}
+
 function main(): void {
   validateEntry(ENTRY);
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-  mkdirSync(outDir, { recursive: true });
-  const outPath = join(outDir, "entry.txt");
-  writeFileSync(outPath, ENTRY, "utf8");
-  chmodSync(outPath, 0o644);
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? DEFAULT_OUTPUT_DIR;
+  writeEntry(outDir, ENTRY);
 }
 
 main();
