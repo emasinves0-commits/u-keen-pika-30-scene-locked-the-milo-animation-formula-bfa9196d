@@ -1,30 +1,44 @@
 // Scene-Locked: The Milo Animation Formula — make.fun entry program.
-// Writes the formula text to /output/entry.txt (UTF-8, 1..1000 chars).
-// Node and Bun compatible: node:fs only, no Bun-only APIs.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Writes the formula text to entry.txt inside the grader output directory.
 
-const ENTRY = [
-  "MILO LOCK all prompts: \"Milo, orange tabby, cream muzzle/chest/paws, exactly 3 forehead stripes, green eyes, pink nose, red collar+brass bell, head:body 1:1.2, cel shading, thick outline\". Sheet, IP-Adapter .85, seed 4217; reject stripes!=3, no collar.",
-  "SOUND LOCK, one bed (Reaper): rain -18 LUFS nonstop; hum 120+240Hz -26 LUFS (+3dB lit); piano+strings D major 72bpm, 4-bar motif (bars1-2: S1-3, full: S4-6); non-verbal: mews+purr, bell S3; -14 LUFS/-1dBTP.",
-  "CHAIN: Flux 1.1 Pro keys 1080p CFG3.5/28 -> Kling 2.1 Pro 5s/clip CFG0.5 motion0.6, ends pinned -> sheet q24f -> Topaz 4K grain0.2 -> DaVinci teal #16323F, amber #FFB84D, 24fps.",
-  "S1 dolly-in: rainy street. S2 tracking: wet cobbles, faint hum. S3 close: finds lantern, unlit. S4 macro: paw lights it, hum swells. S5 medium: carries it in rain, warm rim. S6 push-in: curls by glow, rain -4dB, motif resolves.",
-  "VISUAL: lantern = sole warm source; 35mm, DOF. NEG: no morphing, extra limbs/stripes, collar loss, text, photoreal fur, daylight.",
-].join("\n");
+import { writeFileSync, mkdirSync, chmodSync } from "node:fs";
+import { join } from "node:path";
+
+const ENTRY = `FORMULA: each prompt = [MILO]+[SCENE]+[LOOK], blocks verbatim; drift starts where wording changes.
+MILO: "Milo, round orange tabby, cream muzzle/chest, 3 forehead stripes, big green eyes, pink nose, short legs, teal collar, brass bell, flat 2D storybook, ink outlines, watercolour fills."
+LOOK: "blue-grey rainy street, wet reflections, lantern amber the only warm light, 35mm push-in, #1d3557 shadows, #ffb703 highlights."
+CHAIN: Midjourney v7 (--ar 16:9 --sref [sheet] --sw 250 --seed 42), same 3 refs always; Kling 2.1 (5s, creativity 0.3); each scene opens on the prior last frame, never text alone; Topaz Proteus grain 12; one LUT.
+SCENES: 1 Milo shakes rain off under an awning. 2 A lantern glows in a puddle; he follows it. 3 Alley chase, lantern ahead. 4 Rooftop: it rises, rain thins. 5 Dawn warms his fur.
+SOUND: rain bed (-18 LUFS); lantern hum (220Hz + breath noise) from scene 2; felt piano 72 BPM, same 4-note motif per scene; no voices. Bed across the edit; cuts never break it.`;
 
 function validateEntry(text: string): void {
-  const chars = [...text].length;
-  if (chars < 1 || chars > 1000) {
-    throw new Error(`entry length ${chars} outside 1..1000`);
+  // Gate: UTF-8 text of 1 to 1000 characters, not only white space.
+  if (text.length < 1 || text.length > 1000) {
+    const over = text.length - 1000;
+    throw new Error(
+      over > 0
+        ? `entry exceeds the 1000-character gate by ${over} character(s)`
+        : `entry length ${text.length} below the 1-character gate`,
+    );
   }
   if (text.trim().length === 0) {
     throw new Error("entry is only white space");
+  }
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    if (code < 0x20 && ch !== "\n") {
+      throw new Error(`control character U+${code.toString(16)} in entry`);
+    }
   }
 }
 
 function main(): void {
   validateEntry(ENTRY);
-  mkdirSync("/output", { recursive: true });
-  writeFileSync("/output/entry.txt", ENTRY, "utf8");
+  const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  mkdirSync(outDir, { recursive: true });
+  const outPath = join(outDir, "entry.txt");
+  writeFileSync(outPath, ENTRY, "utf8");
+  chmodSync(outPath, 0o644);
 }
 
 main();
