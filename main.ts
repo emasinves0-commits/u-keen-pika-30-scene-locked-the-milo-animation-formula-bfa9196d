@@ -1,34 +1,25 @@
-// Scene-Locked: The Milo Animation Formula — make.fun entry program.
+// Scene-Locked: The Milo Animation Formula — revision 2 entry program.
 // Writes the formula text to entry.txt inside the grader output directory.
 
 import { writeFileSync, mkdirSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-const ENTRY = `FORMULA: each prompt = [MILO]+[SCENE]+[LOOK], blocks verbatim; drift starts where wording changes.
-MILO: "Milo, round orange tabby, cream muzzle/chest, 3 forehead stripes, big green eyes, pink nose, short legs, teal collar, brass bell, flat 2D storybook, ink outlines, watercolour fills."
-LOOK: "blue-grey rainy street, wet reflections, lantern amber the only warm light, 35mm push-in, #1d3557 shadows, #ffb703 highlights."
-CHAIN: Midjourney v7 (--ar 16:9 --sref [sheet] --sw 250 --seed 42), same 3 refs always; Kling 2.1 (5s, creativity 0.3); each scene opens on the prior last frame, never text alone; Topaz Proteus grain 12; one LUT.
-SCENES: 1 Milo shakes rain off under an awning. 2 A lantern glows in a puddle; he follows it. 3 Alley chase, lantern ahead. 4 Rooftop: it rises, rain thins. 5 Dawn warms his fur.
-SOUND: rain bed (-18 LUFS); lantern hum (220Hz + breath noise) from scene 2; felt piano 72 BPM, same 4-note motif per scene; no voices. Bed across the edit; cuts never break it.`;
+const ENTRY = [
+  'MILO LOCK: "Milo, orange tabby, cream muzzle/chest/paws, 3 forehead stripes, green eyes, pink nose, red collar+brass bell, head:body 1:1.2, cel shading, thick outline". Sheet F/S/B, IP .85, seed 4217.',
+  'LANTERN LOCK: "brass lantern, 6 panes, teardrop flame, dented base"; same ref; unlit S1-3, lit S4-6.',
+  "SOUND one bed (Reaper): rain -18 LUFS nonstop; hum 120+240Hz -26 (+3dB lit); piano+strings D 72bpm motif bars1-2 S1-3, full S4-6; mews+purr, bell S3; -14 LUFS.",
+  "CHAIN: Flux 1.1 Pro 1080p CFG3.5/28 -> still vs sheet OK BEFORE animate -> Kling 2.1 Pro 5s CFG0.5 motion0.6, last=next first, ends pinned -> sheet q24f -> Topaz 4K -> DaVinci teal #16323F amber #FFB84D 24fps.",
+  "S1 dolly-in rainy street. S2 tracking cobbles, faint hum. S3 close finds lantern unlit. S4 macro paw lights it, hum swells. S5 medium carries it, warm rim. S6 push-in curls by glow, rain -4dB.",
+  "QC reject stripes!=3/no collar/eye shift/panes!=6/hum gap>.1s/dE>5; regen ONE variable. NEG morph, limbs, text, daylight.",
+].join("\n");
 
 function validateEntry(text: string): void {
-  // Gate: UTF-8 text of 1 to 1000 characters, not only white space.
-  if (text.length < 1 || text.length > 1000) {
-    const over = text.length - 1000;
-    throw new Error(
-      over > 0
-        ? `entry exceeds the 1000-character gate by ${over} character(s)`
-        : `entry length ${text.length} below the 1-character gate`,
-    );
+  const chars = [...text].length;
+  if (chars < 1 || chars > 1000) {
+    throw new Error(`entry length ${chars} outside 1..1000`);
   }
   if (text.trim().length === 0) {
     throw new Error("entry is only white space");
-  }
-  for (const ch of text) {
-    const code = ch.codePointAt(0) ?? 0;
-    if (code < 0x20 && ch !== "\n") {
-      throw new Error(`control character U+${code.toString(16)} in entry`);
-    }
   }
 }
 
