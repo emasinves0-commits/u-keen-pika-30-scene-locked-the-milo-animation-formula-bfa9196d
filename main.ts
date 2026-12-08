@@ -4,11 +4,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const ENTRY = [
-  "MILO LOCK every prompt: \"Milo, orange tabby, cream muzzle/chest/paws, exactly 3 forehead stripes, green eyes, pink nose, red collar+brass bell, head:body 1:1.2, cel shading, thick outline\". Sheet ref, IP-Adapter 0.85, seed 4217; reject stripes !=3.",
-  "SOUND LOCK, one bed rendered once: rain -18 LUFS unbroken; hum 120+240Hz -26 LUFS (+3dB lit); piano+strings D major 72bpm, one 4-bar motif; non-verbal: 3 mews+purr; -14 LUFS/-1dBTP.",
-  "CHAIN: Flux 1.1 Pro keys 1920x1080 CFG3.5/28 -> Kling 2.1 Pro 5s/clip CFG0.5 motion0.6, ends pinned -> re-inject sheet q24f -> Topaz 4K grain0.2 -> grade teal #16323F, amber #FFB84D, 24fps.",
-  "S1 wide dolly-in: rainy street, awning. S2 low tracking: wet cobbles, faint hum. S3 close: finds unlit lantern. S4 macro: paw lights it, hum swells. S5 medium: carries it in rain. S6 push-in: curls by glow, rain -4dB, motif resolves.",
-  "VISUAL: lantern = only warm source; 35mm feel, shallow DOF. NEG: no morphing, extra limbs/stripes, collar loss, text, photoreal fur, daylight.",
+  "MILO LOCK all prompts: \"Milo, orange tabby, cream muzzle/chest/paws, exactly 3 forehead stripes, green eyes, pink nose, red collar+brass bell, head:body 1:1.2, cel shading, thick outline\". Sheet, IP-Adapter .85, seed 4217; reject stripes!=3, no collar.",
+  "SOUND LOCK, one bed (Reaper): rain -18 LUFS nonstop; hum 120+240Hz -26 LUFS (+3dB lit); piano+strings D major 72bpm, 4-bar motif (bars1-2: S1-3, full: S4-6); non-verbal: mews+purr, bell S3; -14 LUFS/-1dBTP.",
+  "CHAIN: Flux 1.1 Pro keys 1080p CFG3.5/28 -> Kling 2.1 Pro 5s/clip CFG0.5 motion0.6, ends pinned -> sheet q24f -> Topaz 4K grain0.2 -> DaVinci teal #16323F, amber #FFB84D, 24fps.",
+  "S1 dolly-in: rainy street. S2 tracking: wet cobbles, faint hum. S3 close: finds lantern, unlit. S4 macro: paw lights it, hum swells. S5 medium: carries it in rain, warm rim. S6 push-in: curls by glow, rain -4dB, motif resolves.",
+  "VISUAL: lantern = sole warm source; 35mm, DOF. NEG: no morphing, extra limbs/stripes, collar loss, text, photoreal fur, daylight.",
 ].join("\n");
 
 function validateEntry(text: string): void {
